@@ -39,7 +39,8 @@ const materials={
  {type:'TEMARIO',title:'015 · Tema 4 · Apuntes',url:'pdfs/015_TEMA_4.pdf'},
  {type:'TEST',title:'016 · Tema 4 · Test tipo examen',url:'pdfs/016_TEMA_4_Test%20tipo%20examen.pdf'},
  {type:'TEST',title:'017 · Temas 1–4 · Test tipo examen',url:'pdfs/017_TEMA_1_y_2_y_3_y_4_Test%20tipo%20examen.pdf'},
- {type:'SOLUCIONES',title:'018 · Temas 1–4 · Test resuelto',url:'pdfs/018_TEMA_1_y_2_y_3_y_4_Test%20resuelto.pdf'}
+ {type:'SOLUCIONES',title:'018 · Temas 1–4 · Test resuelto',url:'pdfs/018_TEMA_1_y_2_y_3_y_4_Test%20resuelto.pdf'},
+ {type:'SOLUCIONES',title:'019 · Tema 4 · Test resuelto y explicado',url:'pdfs/019_TEMA_4_Test%20resuelto.pdf'}
 ],
 '5':[],'6':[],'7':[],'8':[],'9':[],'10':[]
 };
