@@ -158,8 +158,40 @@ function testsView(){
   if(uiRole()==='teacher')return teacherTestsView();
   return studentTestsView();
 }
+function scorePct(a){return a&&a.total?Math.round((a.score/a.total)*100):0}
+function submittedAttempts(){return state.attempts.filter(a=>a.submitted_at).sort((a,b)=>String(a.submitted_at).localeCompare(String(b.submitted_at)))}
+function evolutionChart(attempts){
+  const data=attempts.slice(-8);
+  if(!data.length)return '<div class="empty compact">Haz tu primer test y aquí aparecerá tu evolución.</div>';
+  if(data.length===1)return '<div class="single-score"><strong>'+scorePct(data[0])+'%</strong><span>Primer intento registrado</span></div>';
+  const w=620,h=180,pad=30;
+  const pts=data.map((a,i)=>{
+    const x=pad+i*((w-pad*2)/(data.length-1));
+    const y=h-pad-(scorePct(a)/100)*(h-pad*2);
+    return {x,y,p:scorePct(a),a};
+  });
+  const lines=pts.slice(1).map((p,i)=>'<line x1="'+pts[i].x+'" y1="'+pts[i].y+'" x2="'+p.x+'" y2="'+p.y+'" class="evo-line"/>').join('');
+  const dots=pts.map((p,i)=>'<g><circle cx="'+p.x+'" cy="'+p.y+'" r="5" class="evo-dot"/><text x="'+p.x+'" y="'+(p.y-11)+'" text-anchor="middle" class="evo-value">'+p.p+'%</text><text x="'+p.x+'" y="'+(h-5)+'" text-anchor="middle" class="evo-label">'+(i+1)+'</text></g>').join('');
+  return '<div class="evolution-chart"><svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Evolución de puntuaciones"><line x1="'+pad+'" y1="'+(h-pad)+'" x2="'+(w-pad)+'" y2="'+(h-pad)+'" class="evo-axis"/><line x1="'+pad+'" y1="'+pad+'" x2="'+pad+'" y2="'+(h-pad)+'" class="evo-axis"/><text x="5" y="'+(pad+4)+'" class="evo-axis-label">100%</text><text x="9" y="'+(h-pad+4)+'" class="evo-axis-label">0%</text>'+lines+dots+'</svg><div class="evo-caption">Últimos '+data.length+' intentos · del más antiguo al más reciente</div></div>';
+}
+function studentProgressBlock(){
+  const attempts=submittedAttempts();
+  if(!attempts.length)return '<div class="card span12 score-progress-card"><div class="eyebrow">Mi evolución</div><h2>Aquí verás cómo mejoras</h2><p class="muted">Cuando envíes tu primer test empezaremos a guardar tus puntuaciones y podrás compararlas con las siguientes.</p></div>';
+  const latest=attempts[attempts.length-1];
+  const best=attempts.reduce((x,y)=>scorePct(y)>scorePct(x)?y:x,attempts[0]);
+  const avg=Math.round(attempts.reduce((s,a)=>s+scorePct(a),0)/attempts.length);
+  const first=attempts[0];
+  const diff=scorePct(latest)-scorePct(first);
+  const trend=attempts.length<2?'Primer intento':diff>0?'+'+diff+' puntos desde el primero':diff<0?diff+' puntos desde el primero':'Igual que el primero';
+  return '<div class="card span12 score-progress-card"><div class="score-progress-head"><div><div class="eyebrow">Mi evolución</div><h2>Cómo voy en los tests</h2><p class="muted">No mires solo una nota: mira la tendencia.</p></div><div class="trend-pill '+(diff>0?'up':diff<0?'down':'')+'">'+trend+'</div></div><div class="score-kpis"><div><span>Último</span><strong>'+scorePct(latest)+'%</strong><small>'+latest.score+'/'+latest.total+'</small></div><div><span>Mejor marca</span><strong>'+scorePct(best)+'%</strong><small>'+best.score+'/'+best.total+'</small></div><div><span>Media</span><strong>'+avg+'%</strong><small>'+attempts.length+' intento'+(attempts.length===1?'':'s')+'</small></div></div>'+evolutionChart(attempts)+'</div>';
+}
+function studentAttemptHistory(){
+  const attempts=submittedAttempts().slice().reverse();
+  if(!attempts.length)return '';
+  return '<div class="card span12"><div class="eyebrow">Historial</div><h2>Mis resultados</h2><div class="student-history">'+attempts.map(a=>{const t=state.tests.find(x=>x.id===a.test_id);const p=scorePct(a);return '<div class="history-row"><div class="history-score '+(p>=70?'good':p>=50?'mid':'low')+'">'+p+'%</div><div class="history-main"><b>'+escapeHtml(t?.title||a.test_id)+'</b><small>'+formatDateTime(a.submitted_at)+' · '+a.score+'/'+a.total+' aciertos</small></div><span class="pill">'+(a.reviewed?'Corregido':'Pendiente de Natalia')+'</span>'+(a.reviewed?'<button class="btn secondary" onclick="viewAttempt('+a.id+')">Ver corrección</button>':'')+'</div>'}).join('')+'</div></div>';
+}
 function studentTestsView(){
-  return '<div class="grid"><div class="card span12"><div class="eyebrow">Tests</div><h2>Hazlos aquí, sin papel</h2><p class="muted">Marca A/B/C y envía. Natalia verá cada acierto y cada fallo.</p><div class="test-list">'+state.tests.map(t=>{const a=latestAttempt(t.id);return '<div class="test-card"><div><span class="eyebrow">'+escapeHtml(t.topic)+'</span><h3>'+escapeHtml(t.title)+'</h3><p>'+t.question_count+' preguntas</p>'+(a?'<span class="pill">'+a.score+'/'+a.total+' · '+(a.reviewed?'Corregido':'Enviado')+'</span>':'<span class="pill">Sin hacer</span>')+'</div><div class="test-card-actions"><button class="btn" onclick="startTest(\''+t.id+'\')">'+(a?'Repetir':'Empezar')+'</button>'+(a&&a.reviewed?'<button class="btn secondary" onclick="viewAttempt('+a.id+')">Ver corrección</button>':'')+'</div></div>'}).join('')+'</div></div></div>';
+  return '<div class="grid">'+studentProgressBlock()+'<div class="card span12"><div class="eyebrow">Tests</div><h2>Hazlos aquí, sin papel</h2><p class="muted">Marca A/B/C y envía. Tu resultado se guardará en la evolución.</p><div class="test-list">'+state.tests.map(t=>{const a=latestAttempt(t.id);return '<div class="test-card"><div><span class="eyebrow">'+escapeHtml(t.topic)+'</span><h3>'+escapeHtml(t.title)+'</h3><p>'+t.question_count+' preguntas</p>'+(a?'<span class="pill">Último: '+scorePct(a)+'% · '+a.score+'/'+a.total+' · '+(a.reviewed?'Corregido':'Enviado')+'</span>':'<span class="pill">Sin hacer</span>')+'</div><div class="test-card-actions"><button class="btn" onclick="startTest(\''+t.id+'\')">'+(a?'Repetir':'Empezar')+'</button>'+(a&&a.reviewed?'<button class="btn secondary" onclick="viewAttempt('+a.id+')">Ver corrección</button>':'')+'</div></div>'}).join('')+'</div></div>'+studentAttemptHistory()+'</div>';
 }
 function teacherTestsView(){
   const attempts=state.attempts.filter(a=>a.submitted_at);
