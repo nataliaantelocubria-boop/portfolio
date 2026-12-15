@@ -24,20 +24,20 @@ const materials={
  {type:'TEMARIO',title:'Apuntes · Temas 1 y 2',url:'pdfs/001-temas-1-2-apuntes.pdf'},
  {type:'PRÁCTICA',title:'Ejercicios de dudas · Tema 1',url:'pdfs/002-tema-1-ejercicios-dudas.pdf'},
  {type:'SOLUCIONES',title:'Ejercicios resueltos · Tema 1',url:'pdfs/003-tema-1-ejercicios-resueltos.pdf'},
- {type:'TEST',title:'Test tipo examen · Tema 1',url:'pdfs/004-tema-1-test.pdf'},
+ {type:'TEST',title:'Test tipo examen · Tema 1',url:'pdfs/004-tema-1-test.pdf',testId:'tema1-22'},
  {type:'SOLUCIONES',title:'Test resuelto · Tema 1',url:'pdfs/005-tema-1-test-resuelto.pdf'}
 ],
 '2':[
  {type:'TEMARIO',title:'Apuntes · Temas 1 y 2',url:'pdfs/001-temas-1-2-apuntes.pdf'},
- {type:'TEST',title:'Test mixto · Temas 1 y 2',url:'pdfs/007-temas-1-2-test.pdf'},
+ {type:'TEST',title:'Test mixto · Temas 1 y 2',url:'pdfs/007-temas-1-2-test.pdf',testId:'temas1-2-22'},
  {type:'SOLUCIONES',title:'Test mixto resuelto · Temas 1 y 2',url:'pdfs/008-temas-1-2-test-resuelto.pdf'},
- {type:'TEST',title:'Test tipo examen · Tema 2',url:'pdfs/009-tema-2-test.pdf'},
+ {type:'TEST',title:'Test tipo examen · Tema 2',url:'pdfs/009-tema-2-test.pdf',testId:'tema2-22'},
  {type:'SOLUCIONES',title:'Test resuelto · Tema 2',url:'pdfs/010-tema-2-test-resuelto.pdf'}
 ],
 '3':[
  {type:'TEMARIO',title:'Apuntes · Temas 3 y 4',url:'pdfs/011-temas-3-4-apuntes.pdf'},
  {type:'SOLUCIONES',title:'Ejercicios resueltos · Tema 3',url:'pdfs/012-tema-3-ejercicios-resueltos.pdf'},
- {type:'TEST',title:'Test tipo examen · Tema 3',url:'pdfs/013-tema-3-test.pdf'},
+ {type:'TEST',title:'Test tipo examen · Tema 3',url:'pdfs/013-tema-3-test.pdf',testId:'tema3-22'},
  {type:'SOLUCIONES',title:'Test resuelto · Tema 3',url:'pdfs/014-tema-3-test-resuelto.pdf'}
 ],
 '4':[
