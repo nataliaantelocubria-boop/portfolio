@@ -12,7 +12,7 @@ const topics={
 '3':{name:'Variabilidad y forma',items:['Concepto de variabilidad','Rango','Varianza','Cuasivarianza','Desviación típica','Coeficiente de variación','Amplitud intercuartil','Valores atípicos','Regla 1,5 × AIQ','Diagrama de caja / boxplot','Asimetría','Asimetría de Pearson','Asimetría de Fisher','Curtosis','Meso, lepto y platicúrtica','Puntuación diferencial','Puntuación típica Z','Comparación de puntuaciones Z']},
 '4':{name:'Relación entre variables I',items:['Dos variables cualitativas','Tabla de contingencia','Frecuencias conjuntas y marginales','Barras conjuntas','Independencia','Frecuencias esperadas','Chi-cuadrado','Coeficiente de contingencia C','V de Cramer','Coeficiente phi','Relación entre variables ordinales','Rangos','Spearman','Interpretación de la asociación']},
 '5':{name:'Relación entre variables II',items:['Diagrama de dispersión','Relación directa, inversa y no lineal','Covarianza','Coeficiente de Pearson','Interpretación de r','Correlación y causalidad','Elección del coeficiente','Biserial puntual','Regresión lineal simple','Variable predictora y criterio','Pendiente b','Origen a','Pronóstico Y’','Residuo o error','Mínimos cuadrados','Varianza error','Coeficiente de determinación R²','Regresión múltiple']},
-'6':{name:'Probabilidad',items:[]},
+'6':{name:'Nociones básicas de probabilidad',items:['Experimento aleatorio','Espacio muestral','Sucesos simples y compuestos','Sucesos seguro, posible e imposible','Unión de sucesos','Intersección de sucesos','Suceso complementario','Definición clásica de probabilidad','Definición estadística de probabilidad','Definición axiomática','Teorema de la suma','Probabilidad condicionada','Independencia de sucesos','Teorema del producto','Extracciones con y sin reposición','Partición del espacio muestral','Teorema de la probabilidad total','Teorema de Bayes','Prevalencia e incidencia','Factores de riesgo','Sensibilidad','Especificidad','Valor predictivo positivo','Valor predictivo negativo']},
 '7':{name:'Variables aleatorias y modelos discretos',items:[]},
 '8':{name:'Modelos continuos',items:[]},
 '9':{name:'Muestreo y distribuciones muestrales',items:[]},
@@ -52,7 +52,11 @@ const materials={
  {type:'TEST',title:'021 · Tema 5 · Test tipo examen',url:'pdfs/021_TEMA_5_Test%20tipo%20examen.pdf',testId:'tema5-20'},
  {type:'SOLUCIONES',title:'022 · Tema 5 · Test resuelto y explicado',url:'pdfs/022_TEMA_5_Test%20resuelto.pdf'}
 ],
-'6':[],'7':[],'8':[],'9':[],'10':[]
+'6':[
+ {type:'TEMARIO',title:'023 · Tema 6 · Apuntes',url:'pdfs/023_TEMA_6.pdf'},
+ {type:'TEST',title:'024 · Tema 6 · Test tipo examen',url:'pdfs/024_TEMA_6_Test%20tipo%20examen.pdf',testId:'tema6-20'},
+ {type:'SOLUCIONES',title:'025 · Tema 6 · Test resuelto y explicado',url:'pdfs/025_TEMA_6_Test%20resuelto.pdf'}
+],'7':[],'8':[],'9':[],'10':[]
 };
 
 let role='student',previewStudent=false,view='home';
