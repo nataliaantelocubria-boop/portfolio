@@ -134,7 +134,7 @@ function syllabus(){
 
 function taskCard(t,plan=false){
   const pr={low:'Baja',normal:'Normal',high:'Alta'}[t.priority]||'Normal';
-  return '<div class="task-card '+(t.status==='done'?'done':'')+' '+(plan?'class-plan-task':'')+'"><div class="task-check">'+(plan?'★':t.status==='done'?'✓':'')+'</div><div class="task-main"><div class="task-top"><div><span class="eyebrow">'+(plan?'PLAN DE CLASE · ':'')+escapeHtml(t.topic)+'</span><h3>'+escapeHtml(t.title)+'</h3></div><span class="priority '+t.priority+'">'+pr+'</span></div>'+(t.description?'<p>'+escapeHtml(t.description)+'</p>':'')+'<div class="task-meta"><span>📅 '+(t.due_date?formatDate(t.due_date,false):'Sin fecha')+'</span></div></div><div class="task-actions">'+(uiRole()==='teacher'?'<button class="text-btn" onclick="editTask('+t.id+')">Editar</button>':'')+(!plan?'<button class="btn '+(t.status==='done'?'secondary':'')+'" onclick="taskStatus('+t.id+',\''+(t.status==='done'?'pending':'done')+'\')">'+(t.status==='done'?'Reabrir':'Hecha ✓')+'</button>':'')+'</div></div>';
+  const check=plan?'<div class="task-check">★</div>':'<button type="button" class="task-check task-check-button" aria-label="'+(t.status==='done'?'Reabrir tarea':'Marcar tarea como hecha')+'" title="'+(t.status==='done'?'Reabrir tarea':'Marcar como hecha')+'" onclick="taskStatus('+t.id+',\''+(t.status==='done'?'pending':'done')+'\')">'+(t.status==='done'?'✓':'')+'</button>'; return '<div class="task-card '+(t.status==='done'?'done':'')+' '+(plan?'class-plan-task':'')+'">'+check+'<div class="task-main"><div class="task-top"><div><span class="eyebrow">'+(plan?'PLAN DE CLASE · ':'')+escapeHtml(t.topic)+'</span><h3>'+escapeHtml(t.title)+'</h3></div><span class="priority '+t.priority+'">'+pr+'</span></div>'+(t.description?'<p>'+escapeHtml(t.description)+'</p>':'')+'<div class="task-meta"><span>📅 '+(t.due_date?formatDate(t.due_date,false):'Sin fecha')+'</span></div></div><div class="task-actions">'+(uiRole()==='teacher'?'<button class="text-btn" onclick="editTask('+t.id+')">Editar</button>':'')+(!plan?'<button class="btn '+(t.status==='done'?'secondary':'')+'" onclick="taskStatus('+t.id+',\''+(t.status==='done'?'pending':'done')+'\')">'+(t.status==='done'?'Reabrir':'Hecha ✓')+'</button>':'')+'</div></div>';
 }
 function tasks(){
   const pending=sortedPendingHomework(),plans=classPlans(),done=state.tasks.filter(t=>t.status==='done'&&!isClassPlan(t)).sort((a,b)=>String(b.completed_at||'').localeCompare(String(a.completed_at||'')));
@@ -192,7 +192,7 @@ function studentProgressBlock(){
 function studentAttemptHistory(){
   const attempts=submittedAttempts().slice().reverse();
   if(!attempts.length)return '';
-  return '<div class="card span12"><div class="eyebrow">Historial</div><h2>Mis resultados</h2><div class="student-history">'+attempts.map(a=>{const t=state.tests.find(x=>x.id===a.test_id);const p=scorePct(a);return '<div class="history-row"><div class="history-score '+(p>=70?'good':p>=50?'mid':'low')+'">'+p+'%</div><div class="history-main"><b>'+escapeHtml(t?.title||a.test_id)+'</b><small>'+formatDateTime(a.submitted_at)+' · '+a.score+'/'+a.total+' aciertos</small></div><span class="pill">'+(a.reviewed?'Corregido':'Pendiente de Natalia')+'</span>'+(a.reviewed?'<button class="btn secondary" onclick="viewAttempt('+a.id+')">Ver corrección</button>':'')+'</div>'}).join('')+'</div></div>';
+  return '<div class="card span12"><div class="eyebrow">Historial</div><h2>Mis resultados</h2><div class="student-history">'+attempts.map(a=>{const t=state.tests.find(x=>x.id===a.test_id);const p=scorePct(a);return '<div class="history-row"><div class="history-score '+(p>=70?'good':p>=50?'mid':'low')+'">'+p+'%</div><div class="history-main"><b>'+escapeHtml(t?.title||a.test_id)+'</b><small>'+formatDateTime(a.submitted_at)+' · '+a.score+'/'+a.total+' aciertos</small></div><span class="pill">'+(a.reviewed?'Corregido':'Pendiente de Natalia')+'</span>'+'<button type="button" class="btn secondary" onclick="startTest(\''+a.test_id+'\')">Repetir</button>'+(a.reviewed?'<button type="button" class="btn secondary" onclick="viewAttempt('+a.id+')">Ver corrección</button>':'')+'</div>'}).join('')+'</div></div>';
 }
 function studentTestsView(){
   return '<div class="grid">'+studentProgressBlock()+'<div class="card span12"><div class="eyebrow">Tests</div><h2>Hazlos aquí, sin papel</h2><p class="muted">Marca A/B/C y envía. Tu resultado se guardará en la evolución.</p><div class="test-list">'+state.tests.map(t=>{const a=latestAttempt(t.id);return '<div class="test-card"><div><span class="eyebrow">'+escapeHtml(t.topic)+'</span><h3>'+escapeHtml(t.title)+'</h3><p>'+t.question_count+' preguntas</p>'+(a?'<span class="pill">Último: '+scorePct(a)+'% · '+a.score+'/'+a.total+' · '+(a.reviewed?'Corregido':'Enviado')+'</span>':'<span class="pill">Sin hacer</span>')+'</div><div class="test-card-actions"><button class="btn" onclick="startTest(\''+t.id+'\')">'+(a?'Repetir':'Empezar')+'</button>'+(a&&a.reviewed?'<button class="btn secondary" onclick="viewAttempt('+a.id+')">Ver corrección</button>':'')+'</div></div>'}).join('')+'</div></div>'+studentAttemptHistory()+'</div>';
@@ -202,36 +202,54 @@ function teacherTestsView(){
   return '<div class="grid"><div class="card span5"><div class="eyebrow">Tests disponibles</div><h2>'+state.tests.length+' tests interactivos</h2>'+state.tests.map(t=>'<div class="topic"><div><b>'+escapeHtml(t.title)+'</b><small class="muted"><br>'+t.question_count+' preguntas</small></div></div>').join('')+'</div><div class="card span7"><div class="eyebrow">Resultados de Pere</div><h2>Intentos</h2>'+(attempts.length?attempts.map(a=>{const t=state.tests.find(x=>x.id===a.test_id);return '<div class="attempt-row"><div><b>'+escapeHtml(t?.title||a.test_id)+'</b><small>'+formatDateTime(a.submitted_at)+'</small></div><div class="attempt-score">'+a.score+'/'+a.total+'</div><span class="pill">'+(a.reviewed?'Corregido':'Pendiente')+'</span><button class="btn secondary" onclick="viewAttempt('+a.id+')">Corregir</button></div>'}).join(''):'<div class="empty">Todavía no hay intentos enviados.</div>')+'</div></div>';
 }
 async function startTest(testId){
-  if(role!=='student'){go('tests');return}
-  const start=await api('test_start',{test_id:testId});
-  const data=await api('test_open',{test_id:testId});
-  activeTest={...data,attempt_id:start.attempt_id};testAnswers={};reviewData=null;view='tests';render();scrollTo(0,0);
+  try{
+    if(uiRole()!=='student'){go('tests');return}
+    const data=await api('test_open',{test_id:testId});
+    if(role==='teacher'&&previewStudent){
+      activeTest={...data,attempt_id:null,preview:true};
+    }else{
+      const start=await api('test_start',{test_id:testId});
+      activeTest={...data,attempt_id:start.attempt_id,preview:false};
+    }
+    testAnswers={};reviewData=null;view='tests';render();scrollTo(0,0);
+  }catch(e){
+    openModal('No se pudo abrir el test','<p>'+escapeHtml(e.message||'Error al abrir el test')+'</p><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Aceptar</button></div>');
+  }
 }
 function activeTestView(){
   const q=activeTest.questions;
-  return '<div class="card test-runner"><div class="test-runner-head"><div><span class="eyebrow">'+escapeHtml(activeTest.test.topic)+'</span><h2>'+escapeHtml(activeTest.test.title)+'</h2><p>'+q.length+' preguntas · una sola respuesta</p></div><button class="btn secondary" onclick="cancelTest()">Salir</button></div><div class="test-questions">'+q.map(x=>'<div class="test-question"><div class="q-number">'+x.position+'</div><div class="q-body"><h3>'+escapeHtml(x.question_text)+'</h3>'+['A','B','C'].map(o=>{const txt=x['option_'+o.toLowerCase()];return '<label class="test-option"><input type="radio" name="q'+x.id+'" value="'+o+'" onchange="pickAnswer('+x.id+',\''+o+'\')"> <b>'+o+')</b> '+escapeHtml(txt)+'</label>'}).join('')+'</div></div>').join('')+'</div><div class="test-submit-bar"><span id="answeredCount">0/'+q.length+' respondidas</span><button class="btn" onclick="submitTest()">Enviar test</button></div></div>';
+  return '<div class="card test-runner"><div class="test-runner-head"><div><span class="eyebrow">'+escapeHtml(activeTest.test.topic)+'</span><h2>'+escapeHtml(activeTest.test.title)+'</h2><p>'+q.length+' preguntas · una sola respuesta'+(activeTest.preview?' · Vista previa de Natalia':'')+'</p></div><button type="button" class="btn secondary" onclick="cancelTest()">Salir</button></div><div class="test-questions">'+q.map(x=>'<div class="test-question"><div class="q-number">'+x.position+'</div><div class="q-body"><h3>'+escapeHtml(x.question_text)+'</h3>'+['A','B','C'].map(o=>{const txt=x['option_'+o.toLowerCase()];return '<label class="test-option"><input type="radio" name="q'+x.id+'" value="'+o+'" onchange="pickAnswer('+x.id+',\''+o+'\')"> <b>'+o+')</b> '+escapeHtml(txt)+'</label>'}).join('')+'</div></div>').join('')+'</div><div class="test-submit-bar"><span id="answeredCount">0/'+q.length+' respondidas</span><button class="btn" onclick="submitTest()">Enviar test</button></div></div>';
 }
 function pickAnswer(id,opt){testAnswers[id]=opt;const el=document.querySelector('#answeredCount');if(el)el.textContent=Object.keys(testAnswers).length+'/'+activeTest.questions.length+' respondidas'}
 function cancelTest(){if(confirm('¿Salir del test? Este intento quedará sin enviar.')){activeTest=null;testAnswers={};render()}}
 async function submitTest(){
   const total=activeTest.questions.length,answered=Object.keys(testAnswers).length;
+  if(activeTest.preview){
+    activeTest=null;testAnswers={};render();scrollTo(0,0);
+    openModal('Vista previa finalizada','<p>Esta repetición era una vista previa de Natalia y no se ha guardado como intento de Pere.</p><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Aceptar</button></div>');
+    return;
+  }
   if(answered<total&&!confirm('Faltan '+(total-answered)+' preguntas. ¿Enviar igualmente?'))return;
-  const answers=Object.entries(testAnswers).map(([question_id,selected_option])=>({question_id:Number(question_id),selected_option}));
-  lastSubmit=await api('test_submit',{attempt_id:activeTest.attempt_id,answers});
-  activeTest=null;testAnswers={};await load();view='tests';render();scrollTo(0,0);
-  openModal('Test enviado','<div class="result-big">'+lastSubmit.score+'/'+lastSubmit.total+'</div><p>Resultado registrado. Natalia ya puede ver aciertos y fallos y preparar la corrección.</p><div class="modal-actions"><button class="btn" onclick="closeModal()">Aceptar</button></div>');
+  try{
+    const answers=Object.entries(testAnswers).map(([question_id,selected_option])=>({question_id:Number(question_id),selected_option}));
+    lastSubmit=await api('test_submit',{attempt_id:activeTest.attempt_id,answers});
+    activeTest=null;testAnswers={};await load();view='tests';render();scrollTo(0,0);
+    openModal('Test enviado','<div class="result-big">'+lastSubmit.score+'/'+lastSubmit.total+'</div><p>Resultado registrado. Natalia ya puede ver aciertos y fallos y preparar la corrección.</p><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Aceptar</button></div>');
+  }catch(e){
+    openModal('No se pudo enviar el test','<p>'+escapeHtml(e.message||'Error al enviar el test')+'</p><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Aceptar</button></div>');
+  }
 }
 async function viewAttempt(id){reviewData=await api('attempt_detail',{attempt_id:id});activeTest=null;view='tests';render();scrollTo(0,0)}
 function reviewView(){
   const a=reviewData.attempt;
   if(!reviewData.answers)return '<div class="card"><span class="eyebrow">Resultado</span><h2>'+a.score+'/'+a.total+'</h2><p class="muted">Natalia todavía no ha publicado la corrección.</p><button class="btn secondary" onclick="closeReview()">Volver</button></div>';
   const teacher=role==='teacher'&&!previewStudent;
-  const rows=reviewData.answers.map(x=>{const an=x.answer||{},selected=an.selected_option||'—';return '<div class="review-q '+(an.is_correct?'ok':'bad')+'"><div class="review-head"><b>'+x.position+'. '+escapeHtml(x.question_text)+'</b><span class="pill">'+(an.is_correct?'✓ Acierto':'✕ Fallo')+'</span></div><p><b>Pere:</b> '+selected+(selected!=='—'?' · '+escapeHtml(x['option_'+selected.toLowerCase()]):'')+'</p><p><b>Correcta:</b> '+x.correct_option+' · '+escapeHtml(x['option_'+x.correct_option.toLowerCase()])+'</p>'+(teacher?'<textarea data-feedback="'+(an.id||'')+'" rows="2" placeholder="Corrección o explicación para Pere...">'+escapeHtml(an.teacher_feedback||'')+'</textarea>':an.teacher_feedback?'<div class="teacher-feedback"><b>Natalia:</b> '+escapeHtml(an.teacher_feedback)+'</div>':'')+'</div>'}).join('');
+  const rows=reviewData.answers.map(x=>{const an=x.answer||{},selected=an.selected_option||'—';const doubt=!!an.had_doubt;return '<div class="review-q '+(an.is_correct?'ok':'bad')+(doubt?' doubt-marked':'')+'"><div class="review-head"><b>'+x.position+'. '+escapeHtml(x.question_text)+'</b><div class="review-badges"><span class="pill">'+(an.is_correct?'✓ Acierto':'✕ Fallo')+'</span>'+(doubt?'<span class="pill doubt-pill">? Tenía duda</span>':'')+'</div></div><p><b>Pere:</b> '+selected+(selected!=='—'?' · '+escapeHtml(x['option_'+selected.toLowerCase()]):'')+'</p><p><b>Correcta:</b> '+x.correct_option+' · '+escapeHtml(x['option_'+x.correct_option.toLowerCase()])+'</p>'+(teacher?'<label class="doubt-toggle"><input type="checkbox" data-doubt="'+(an.id||'')+'" '+(doubt?'checked':'')+'> Marcar que Pere tenía duda en esta pregunta</label><textarea data-feedback="'+(an.id||'')+'" rows="2" placeholder="Corrección o explicación para Pere...">'+escapeHtml(an.teacher_feedback||'')+'</textarea>':an.teacher_feedback?'<div class="teacher-feedback"><b>Natalia:</b> '+escapeHtml(an.teacher_feedback)+'</div>':'')+'</div>'}).join('');
   return '<div class="card"><div class="review-summary"><div><span class="eyebrow">Corrección</span><h2>'+a.score+'/'+a.total+'</h2><p>'+formatDateTime(a.submitted_at)+'</p></div><button class="btn secondary" onclick="closeReview()">Volver</button></div>'+rows+(teacher?'<div class="review-footer"><textarea id="teacherNote" rows="3" placeholder="Comentario general para Pere...">'+escapeHtml(a.teacher_note||'')+'</textarea><button class="btn" onclick="saveReview('+a.id+')">Guardar y mostrar corrección a Pere</button></div>':a.teacher_note?'<div class="teacher-note"><b>Comentario general de Natalia:</b><br>'+escapeHtml(a.teacher_note)+'</div>':'')+'</div>';
 }
 function closeReview(){reviewData=null;render()}
 async function saveReview(id){
-  const feedback=[...document.querySelectorAll('[data-feedback]')].filter(x=>x.dataset.feedback).map(x=>({answer_id:Number(x.dataset.feedback),feedback:x.value}));
+  const feedback=[...document.querySelectorAll('[data-feedback]')].filter(x=>x.dataset.feedback).map(x=>{const id=Number(x.dataset.feedback);const d=document.querySelector('[data-doubt="'+id+'"]');return {answer_id:id,feedback:x.value,had_doubt:!!d?.checked}});
   await api('attempt_review',{attempt_id:id,feedback,teacher_note:document.querySelector('#teacherNote')?.value||''});
   reviewData=null;await load();render();
 }
@@ -276,7 +294,7 @@ function render(){
 }
 
 async function addTask(){const title=document.querySelector('#ttitle').value.trim();if(!title)return;await api('task_create',{title,topic:document.querySelector('#ttopic').value,due_date:document.querySelector('#tdue').value||null,priority:document.querySelector('#tpriority').value,description:document.querySelector('#tdesc').value.trim()});await load()}
-async function taskStatus(id,status){await api('task_status',{id,status});await load()}
+async function taskStatus(id,status){try{await api('task_status',{id,status});await load()}catch(e){openModal('No se pudo actualizar la tarea','<p>'+escapeHtml(e.message||'Error al actualizar')+'</p><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Aceptar</button></div>')}}
 async function addDoubt(){const message=document.querySelector('#dmsg').value.trim();if(!message)return;await api('doubt',{topic:document.querySelector('#dtopic').value,category:document.querySelector('#dcat').value,message});await load()}
 async function resolveDoubt(id){await api('resolve',{id});await load()}
 async function addAvail(){const a=document.querySelector('#astart').value,e=document.querySelector('#aend').value;if(!a||!e)return;await api('availability',{day:document.querySelector('#aday').value,start_time:a,end_time:e});await load()}
