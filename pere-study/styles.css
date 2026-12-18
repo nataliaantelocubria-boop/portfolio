@@ -6,3 +6,60 @@
 .review-q.doubt-marked{box-shadow:inset 0 0 0 1px rgba(214,165,52,.18)}
 .doubt-toggle{display:flex;align-items:center;gap:8px;margin:10px 0;color:#7a5a18;font-weight:750}
 .doubt-toggle input{width:auto;margin:0}
+
+.section-gap{margin-top:24px}
+.rich-text{display:grid;gap:8px;margin:8px 0 10px}
+.rich-text p{margin:0;line-height:1.55;color:#625569}
+.plan-step{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:start;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.plan-step.break{background:#f8f3fb;border-style:dashed}
+.plan-time{font-size:12px;font-weight:900;color:var(--violet);padding-top:2px}
+.plan-copy{line-height:1.5;color:#564a5d}
+.classes-overview{display:flex;justify-content:space-between;align-items:center;gap:20px;background:linear-gradient(145deg,rgba(255,250,247,.98),rgba(244,239,255,.98))}
+.classes-overview h2{margin:3px 0 5px}
+.class-kpis{display:flex;gap:10px}
+.class-kpis>div{min-width:105px;padding:12px 15px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:center}
+.class-kpis strong{display:block;font-size:28px;color:var(--violet)}
+.class-kpis span{font-size:11px;color:var(--muted);font-weight:750}
+.classes-calendar{display:grid;gap:18px}
+.month-card h3{margin:0 0 12px}
+.month-weekdays,.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.month-weekdays span{text-align:center;font-size:11px;font-weight:900;color:var(--muted);padding:4px}
+.month-day{min-height:84px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:7px;overflow:hidden}
+.month-day.empty-day{background:transparent;border-color:transparent}
+.month-day.has-class{background:linear-gradient(145deg,#fff,#fbf5ff)}
+.day-number{font-size:12px;font-weight:850;color:#85788b;margin-bottom:5px}
+.calendar-class-chip{width:100%;border:0;border-radius:9px;padding:7px;text-align:left;cursor:pointer;background:#f2ecff;color:#5e43a6;display:grid;gap:2px;margin-top:4px}
+.calendar-class-chip span{font-size:10px;font-weight:900;line-height:1.2}
+.calendar-class-chip small{font-size:9px;opacity:.8}
+.calendar-class-chip.done{background:#e8fff4;color:#197456}
+.calendar-class-chip.accepted{background:#eaf1ff;color:#3561a8}
+.calendar-class-chip.rejected{background:#f4eef0;color:#9c6a78;text-decoration:line-through}
+.classes-list{display:grid;gap:14px;margin-top:14px}
+.class-detail{border:1px solid var(--line);border-left:5px solid #d6c6df;border-radius:16px;background:#fff;padding:16px;scroll-margin-top:20px}
+.class-detail.done{border-left-color:var(--green)}
+.class-detail.accepted{border-left-color:#6d9ce8}
+.class-detail.pending{border-left-color:var(--amber)}
+.class-detail.rejected{opacity:.6}
+.class-detail-head{display:flex;align-items:flex-start;gap:13px}
+.class-date-badge{flex:0 0 52px;height:58px;border-radius:13px;background:linear-gradient(135deg,#fff0f7,#eee9ff);display:grid;place-items:center;align-content:center}
+.class-date-badge strong{font-size:22px;line-height:1;color:var(--violet)}
+.class-date-badge span{font-size:10px;text-transform:uppercase;font-weight:900;color:var(--muted)}
+.class-detail-title{flex:1}
+.class-detail-title h3{margin:2px 0 2px}
+.class-detail-title p{margin:0;color:var(--muted);font-weight:750}
+.class-detail-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.class-plan-content{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.class-create{position:sticky;top:20px}
+.class-create label,.modal-card label{display:block;font-size:11px;font-weight:850;color:var(--muted);margin-top:8px}
+.time-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.class-create-sep{height:1px;background:var(--line);margin:20px 0}
+@media(max-width:900px){
+  .classes-overview{align-items:flex-start;flex-direction:column}
+  .class-kpis{width:100%}.class-kpis>div{flex:1}
+  .month-day{min-height:68px;padding:4px}
+  .calendar-class-chip{padding:5px}.calendar-class-chip span{font-size:8px}
+  .class-detail-head{flex-wrap:wrap}
+  .class-detail-actions{width:100%;justify-content:flex-start;margin-left:65px}
+  .class-create{position:static}
+  .plan-step{grid-template-columns:1fr;gap:3px}
+}
