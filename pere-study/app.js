@@ -7,7 +7,8 @@ try{
   if(incomingAccess)localStorage.setItem("pere-study-access",incomingAccess);
   savedAccess=localStorage.getItem("pere-study-access")||"";
 }catch(e){}
-const ACCESS=incomingAccess||savedAccess||"";
+const routeAccess=String(window.PERE_STUDENT_ACCESS||"");
+const ACCESS=routeAccess||incomingAccess||savedAccess||"";
 if(incomingAccess){
   try{history.replaceState({},"",location.pathname)}catch(e){}
 }
