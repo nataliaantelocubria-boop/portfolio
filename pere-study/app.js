@@ -1,10 +1,16 @@
 const API="https://ishrgypkeypnmmjzngdo.supabase.co/functions/v1/pere-study";
 const qs=new URLSearchParams(location.search);
-if(qs.get("access")){
-  localStorage.setItem("pere-study-access",qs.get("access"));
-  history.replaceState({},"",location.pathname);
+const hs=new URLSearchParams(location.hash.replace(/^#/,""));
+const incomingAccess=qs.get("access")||hs.get("access")||"";
+let savedAccess="";
+try{
+  if(incomingAccess)localStorage.setItem("pere-study-access",incomingAccess);
+  savedAccess=localStorage.getItem("pere-study-access")||"";
+}catch(e){}
+const ACCESS=incomingAccess||savedAccess||"";
+if(incomingAccess){
+  try{history.replaceState({},"",location.pathname)}catch(e){}
 }
-const ACCESS=localStorage.getItem("pere-study-access")||"";
 
 const topics={
 '1':{name:'Conceptos básicos y organización de datos',items:['Para qué sirve la estadística','Método científico','Descriptiva vs. inferencial','Población y muestra','Parámetro y estadístico','Variables cualitativas y cuantitativas','Nominal y ordinal / cuasicuantitativa','Discreta y continua','Escalas: nominal, ordinal, intervalo y razón','Frecuencia absoluta','Frecuencia relativa y porcentaje','Frecuencia acumulada','Intervalos','Límites aparentes y exactos','Punto medio y amplitud','Barras, sectores e histograma','Centro, variabilidad y forma']},
