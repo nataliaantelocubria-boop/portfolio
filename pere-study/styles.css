@@ -65,3 +65,5 @@
 }
 
 .pending-orange,.class-detail.overdue{background:#fff4e5;border:1px solid #e8a34e;border-left:4px solid #e28b26;border-radius:12px;padding:12px}.calendar-class-chip.overdue{background:#ffe1b9;color:#854600}.class-detail.overdue .eyebrow{color:#a65300}.doubt textarea{width:100%;margin-top:12px}.doubt label{display:flex;align-items:center;gap:8px;margin:8px 0}.doubt label input{width:auto}
+
+#access-gate{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:var(--bg);padding:20px;overflow:auto}#access-gate .access-card{width:min(440px,100%);margin:auto}#access-form{display:grid;gap:12px;text-align:left}#access-form label{font-weight:700}.task-card.pending-orange{background:#fff1df!important;border-color:#e8a34e!important;border-left:4px solid #e28b26!important}.correct-answer{color:#16834f;margin-left:6px}

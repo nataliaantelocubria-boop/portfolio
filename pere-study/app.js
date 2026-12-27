@@ -2,16 +2,15 @@ const API="https://ishrgypkeypnmmjzngdo.supabase.co/functions/v1/pere-study";
 const qs=new URLSearchParams(location.search);
 const hs=new URLSearchParams(location.hash.replace(/^#/,""));
 const incomingAccess=qs.get("access")||hs.get("access")||"";
+const studentRoute=/\/pere(?:\.html|\/|$)/.test(location.pathname);
+const storageKey=studentRoute?"pere-study-student":"pere-study-teacher";
 let savedAccess="";
-try{
-  if(incomingAccess)localStorage.setItem("pere-study-access",incomingAccess);
-  savedAccess=localStorage.getItem("pere-study-access")||"";
+try {
+  const legacy=localStorage.getItem("pere-study-access")||"";
+  savedAccess=localStorage.getItem(storageKey)||((studentRoute?legacy.startsWith("ps_"):legacy.startsWith("pt_"))?legacy:"");
 }catch(e){}
-const routeAccess=String(window.PERE_STUDENT_ACCESS||"");
-const ACCESS=routeAccess||incomingAccess||savedAccess||"";
-if(incomingAccess){
-  try{history.replaceState({},"",location.pathname)}catch(e){}
-}
+let ACCESS=incomingAccess||savedAccess||"";
+if(incomingAccess){try{history.replaceState({},"",location.pathname)}catch(e){}}
 
 const topics={
 '1':{name:'Conceptos básicos y organización de datos',items:['Para qué sirve la estadística','Método científico','Descriptiva vs. inferencial','Población y muestra','Parámetro y estadístico','Variables cualitativas y cuantitativas','Nominal y ordinal / cuasicuantitativa','Discreta y continua','Escalas: nominal, ordinal, intervalo y razón','Frecuencia absoluta','Frecuencia relativa y porcentaje','Frecuencia acumulada','Intervalos','Límites aparentes y exactos','Punto medio y amplitud','Barras, sectores e histograma','Centro, variabilidad y forma']},
@@ -73,11 +72,11 @@ let activityId=null,activityTimer=null,activityPaused=false;
 const app=document.querySelector('#app');
 
 async function api(action,body={}){
-  const r=await fetch(API+"?access="+encodeURIComponent(ACCESS)+"&api="+encodeURIComponent(action),{
-    method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)
+  const r=await fetch(API+"?api="+encodeURIComponent(action),{
+    method:"POST",headers:{"content-type":"application/json","x-pere-access":ACCESS},body:JSON.stringify(body)
   });
   const data=await r.json().catch(()=>({error:"Respuesta inválida"}));
-  if(!r.ok||data.error) throw new Error(data.error||"Error");
+  if(!r.ok||data.error){const err=new Error(data.error||"Error");err.status=r.status;throw err;}
   return data;
 }
 
@@ -117,7 +116,7 @@ function sortedPendingHomework(){return state.tasks.filter(t=>t.status!=='done'&
 function classPlans(){return state.tasks.filter(isClassPlan).sort(taskSort)}
 function formatDate(s,weekday=true){if(!s)return'Sin fecha';return new Date(s+'T12:00:00').toLocaleDateString('es-ES',weekday?{weekday:'long',day:'numeric',month:'long'}:{day:'2-digit',month:'short'})}
 function formatDateTime(s){if(!s)return'—';return new Date(s).toLocaleString('es-ES',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}
-function sessionDateTime(s){return new Date(s.session_date+'T'+(s.start_time||'00:00')+':00')}
+function sessionDateTime(s){return new Date(s.session_date+'T'+String(s.start_time||'00:00').slice(0,5)+':00')}
 function nextSession(){const now=new Date();return state.sessions.filter(s=>['accepted','pending'].includes(s.status)&&sessionDateTime(s)>=now).sort((a,b)=>sessionDateTime(a)-sessionDateTime(b))[0]||null}
 function homeworkForNextClass(session){const tasks=sortedPendingHomework();if(!session)return tasks.slice(0,4);return tasks.filter(t=>t.due_date&&t.due_date<=session.session_date).slice(0,5)}
 
@@ -154,7 +153,7 @@ function syllabus(){
 
 function taskCard(t,plan=false){
   const pr={low:'Baja',normal:'Normal',high:'Alta'}[t.priority]||'Normal';
-  const check=plan?'<div class="task-check">★</div>':'<button type="button" class="task-check task-check-button" data-task-id="'+t.id+'" aria-label="'+(t.status==='done'?'Reabrir tarea':'Marcar tarea como hecha')+'" title="'+(t.status==='done'?'Reabrir tarea':'Marcar como hecha')+'" onclick="taskStatus('+t.id+',\''+(t.status==='done'?'pending':'done')+'\')">'+(t.status==='done'?'✓':'')+'</button>'; return '<div class="task-card '+(t.status==='done'?'done':'')+' '+(plan?'class-plan-task':'')+'">'+check+'<div class="task-main"><div class="task-top"><div><span class="eyebrow">'+(plan?'PLAN DE CLASE · ':'')+escapeHtml(t.topic)+'</span><h3>'+escapeHtml(t.title)+'</h3></div><span class="priority '+t.priority+'">'+pr+'</span></div>'+(t.description?richText(t.description):'')+'<div class="task-meta"><span>📅 '+(t.due_date?formatDate(t.due_date,false):'Sin fecha')+'</span></div></div><div class="task-actions">'+(uiRole()==='teacher'?'<button class="text-btn" onclick="editTask('+t.id+')">Editar</button>':'')+(!plan?'<button type="button" data-task-id="'+t.id+'" class="btn '+(t.status==='done'?'secondary':'')+'" onclick="taskStatus('+t.id+',\''+(t.status==='done'?'pending':'done')+'\')">'+(t.status==='done'?'Reabrir':'Hecha ✓')+'</button>':'')+'</div></div>';
+  const check=plan?'<div class="task-check">★</div>':'<button type="button" class="task-check task-check-button" data-task-id="'+t.id+'" aria-label="'+(t.status==='done'?'Reabrir tarea':'Marcar tarea como hecha')+'" title="'+(t.status==='done'?'Reabrir tarea':'Marcar como hecha')+'" onclick="taskStatus('+t.id+',\''+(t.status==='done'?'pending':'done')+'\')">'+(t.status==='done'?'✓':'')+'</button>'; return '<div class="task-card '+(t.status==='done'?'done':'pending-orange')+' '+(plan?'class-plan-task':'')+'">'+check+'<div class="task-main"><div class="task-top"><div><span class="eyebrow">'+(plan?'PLAN DE CLASE · ':'')+escapeHtml(t.topic)+'</span><h3>'+escapeHtml(t.title)+'</h3></div><span class="priority '+t.priority+'">'+pr+'</span></div>'+(t.description?richText(t.description):'')+'<div class="task-meta"><span>📅 '+(t.due_date?formatDate(t.due_date,false):'Sin fecha')+'</span></div></div><div class="task-actions">'+(uiRole()==='teacher'?'<button class="text-btn" onclick="editTask('+t.id+')">Editar</button>':'')+(!plan?'<button type="button" data-task-id="'+t.id+'" class="btn '+(t.status==='done'?'secondary':'')+'" onclick="taskStatus('+t.id+',\''+(t.status==='done'?'pending':'done')+'\')">'+(t.status==='done'?'Reabrir':'Hecha ✓')+'</button>':'')+'</div></div>';
 }
 function tasks(){
   const pending=sortedPendingHomework(),done=state.tasks.filter(t=>t.status==='done'&&!isClassPlan(t)).sort((a,b)=>String(b.completed_at||'').localeCompare(String(a.completed_at||'')));
@@ -258,8 +257,7 @@ async function startTest(testId){
     if(role==='teacher'){
       activeTest={...data,attempt_id:null,preview:true};
     }else{
-      const start=await api('test_start',{test_id:testId});
-      activeTest={...data,attempt_id:start.attempt_id,preview:false};
+      activeTest={...data,attempt_id:null,preview:false};
     }
     testAnswers={};reviewData=null;view='tests';render();scrollTo(0,0);
   }catch(e){
@@ -268,10 +266,10 @@ async function startTest(testId){
 }
 function activeTestView(){
   const q=activeTest.questions;
-  return '<div class="card test-runner"><div class="test-runner-head"><div><span class="eyebrow">'+escapeHtml(activeTest.test.topic)+'</span><h2>'+escapeHtml(activeTest.test.title)+'</h2><p>'+q.length+' preguntas · una sola respuesta'+(activeTest.preview?' · Vista previa de Natalia':'')+'</p></div><button type="button" class="btn secondary" onclick="cancelTest()">Salir</button></div><div class="test-questions">'+q.map(x=>'<div class="test-question"><div class="q-number">'+x.position+'</div><div class="q-body"><h3>'+escapeHtml(x.question_text)+'</h3>'+['A','B','C'].map(o=>{const txt=x['option_'+o.toLowerCase()];return '<label class="test-option"><input type="radio" name="q'+x.id+'" value="'+o+'" onchange="pickAnswer('+x.id+',\''+o+'\')"> <b>'+o+')</b> '+escapeHtml(txt)+'</label>'}).join('')+'</div></div>').join('')+'</div><div class="test-submit-bar"><span id="answeredCount">0/'+q.length+' respondidas</span><button class="btn" onclick="submitTest()">Enviar test</button></div></div>';
+  return '<div class="card test-runner"><div class="test-runner-head"><div><span class="eyebrow">'+escapeHtml(activeTest.test.topic)+'</span><h2>'+escapeHtml(activeTest.test.title)+'</h2><p>'+q.length+' preguntas · una sola respuesta'+(activeTest.preview?' · Vista previa de Natalia':'')+'</p></div><button type="button" class="btn secondary" onclick="cancelTest()">Salir</button></div><div class="test-questions">'+q.map(x=>'<div class="test-question"><div class="q-number">'+x.position+'</div><div class="q-body"><h3>'+escapeHtml(x.question_text)+'</h3>'+['A','B','C'].map(o=>{const txt=x['option_'+o.toLowerCase()];return '<label class="test-option"><input type="radio" name="q'+x.id+'" value="'+o+'" onchange="pickAnswer('+x.id+',\''+o+'\')"> <b>'+o+')</b> '+escapeHtml(txt)+(activeTest.preview&&x.correct_option===o?' <strong class="correct-answer">✓ Correcta</strong>':'')+'</label>'}).join('')+'</div></div>').join('')+'</div><div class="test-submit-bar"><span id="answeredCount">0/'+q.length+' respondidas</span><button class="btn" onclick="submitTest()">Enviar test</button></div></div>';
 }
 function pickAnswer(id,opt){testAnswers[id]=opt;const el=document.querySelector('#answeredCount');if(el)el.textContent=Object.keys(testAnswers).length+'/'+activeTest.questions.length+' respondidas'}
-function cancelTest(){if(confirm('¿Salir del test? Este intento quedará sin enviar.')){activeTest=null;testAnswers={};render()}}
+function cancelTest(){if(activeTest.preview||confirm('¿Salir del test sin enviar las respuestas?')){activeTest=null;testAnswers={};render()}}
 async function submitTest(){
   const total=activeTest.questions.length,answered=Object.keys(testAnswers).length;
   if(activeTest.preview){
@@ -282,6 +280,7 @@ async function submitTest(){
   if(answered<total&&!confirm('Faltan '+(total-answered)+' preguntas. ¿Enviar igualmente?'))return;
   try{
     const answers=Object.entries(testAnswers).map(([question_id,selected_option])=>({question_id:Number(question_id),selected_option}));
+    if(!activeTest.attempt_id)activeTest.attempt_id=(await api('test_start',{test_id:activeTest.test.id})).attempt_id;
     lastSubmit=await api('test_submit',{attempt_id:activeTest.attempt_id,answers});
     activeTest=null;testAnswers={};await load();view='tests';render();scrollTo(0,0);
     openModal('Test enviado','<div class="result-big">'+lastSubmit.score+'/'+lastSubmit.total+'</div><p>Resultado registrado. Natalia ya puede ver aciertos y fallos y preparar la corrección.</p><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Aceptar</button></div>');
@@ -366,20 +365,29 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pagehide',()=>{
   if(role!=='student'||!activityId||activityPaused)return;
-  fetch(API+"?access="+encodeURIComponent(ACCESS)+"&api=activity_end",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:activityId}),keepalive:true}).catch(()=>{});
+  fetch(API+"?api=activity_end",{method:"POST",headers:{"content-type":"application/json","x-pere-access":ACCESS},body:JSON.stringify({id:activityId}),keepalive:true}).catch(()=>{});
 });
 
-function accessError(){
-  document.body.innerHTML='<main class="access-screen"><div class="card access-card"><div class="logo">P</div><h1>Pere Study</h1><p>Este enlace de acceso ya no es válido.</p><p class="muted">Usa el enlace privado de Natalia o el enlace de Pere.</p></div></main>';
+function accessError(message="Introduce tu código privado de acceso."){
+  let overlay=document.querySelector('#access-gate');
+  if(!overlay){overlay=document.createElement('div');overlay.id='access-gate';overlay.className='access-screen';document.body.appendChild(overlay)}
+  overlay.innerHTML='<div class="card access-card"><div class="logo">P</div><h1>Pere Study</h1><p>'+escapeHtml(message)+'</p><form id="access-form"><label for="access-code">Código privado</label><input id="access-code" type="password" autocomplete="off" required placeholder="Tu código de acceso"><button class="btn" type="submit">Entrar</button></form><p class="muted">El enlace de la plataforma permanece igual.</p></div>';
+  document.querySelector('#access-form').onsubmit=async e=>{e.preventDefault();ACCESS=document.querySelector('#access-code').value.trim();await load()};
 }
 async function load(){
   try{
     state=await api('state');
     role=state.role;
+    try{localStorage.setItem(role==='student'?'pere-study-student':'pere-study-teacher',ACCESS);localStorage.removeItem('pere-study-access')}catch(e){}
+    document.querySelector('#access-gate')?.remove();
     state.tasks=state.tasks||[];state.sessions=state.sessions||[];state.tests=state.tests||[];state.attempts=state.attempts||[];
     render();
     if(role==='student')startActivity();
-  }catch(e){accessError()}
+  }catch(e){
+    if(e.status===403){try{localStorage.removeItem(storageKey)}catch(_){};ACCESS="";accessError("Código no válido. Introduce el código privado actualizado.")}
+    else if(!state.role)accessError("No se pudo conectar. Inténtalo de nuevo.");
+    else openModal('No se pudo sincronizar','<p>'+escapeHtml(e.message)+'</p><div class="modal-actions"><button class="btn" onclick="closeModal()">Aceptar</button></div>');
+  }
 }
 
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
