@@ -338,7 +338,7 @@ function render(){
   document.querySelector('#userRole').textContent=effective==='teacher'?'Profesora':'Alumno';
   const roleBtn=document.querySelector('#role');
   if(role==='teacher'){roleBtn.style.display='block';roleBtn.textContent=previewStudent?'Volver a Natalia':'Vista Pere'}else roleBtn.style.display='none';
-  document.querySelector('#activityNav').style.display=role==='teacher'&&!previewStudent?'block':'none';
+  document.querySelector('#activityNav').style.display=role==='teacher'&&!previewStudent?'block':'none';const switchBtn=document.querySelector('#studentSwitch');if(switchBtn){switchBtn.style.display=role==='teacher'&&!previewStudent?'inline-flex':'none';switchBtn.onclick=()=>location.href='alvaro/'}
   app.innerHTML=view==='home'?home():view==='syllabus'?syllabus():view==='tasks'?tasks():view==='classes'?classesView():view==='tests'?testsView():view==='doubts'?doubts():view==='calendar'?classesView():activityView();
 }
 
